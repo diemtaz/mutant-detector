@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Paleta — "secuenciador de laboratorio nocturno" */
+  --bg-void: #0b0f0e;
+  --bg-panel: #111614;
+  --line: #1f2b27;
+  --accent: #5eead4;       /* cian-menta, luz de pantalla de laboratorio */
+  --danger: #fb7185;
+  --success: #4ade80;
+
+  --text-primary: #e8f3ef;
+  --text-secondary: #a8bdb6;
+  --text-muted: #6b8079;
+  --text-faint: #3f5650;
+
+  /* Colores por base nitrogenada */
+  --base-a: #5eead4;
+  --base-t: #fbbf24;
+  --base-c: #c084fc;
+  --base-g: #60a5fa;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  font-family: var(--font-mono);
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 40%);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

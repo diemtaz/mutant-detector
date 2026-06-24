@@ -1,0 +1,125 @@
+<div class="lab">
+  <header class="lab__header">
+    <div class="lab__brand">
+      <span class="lab__brand-icon">⬡</span>
+      <div>
+        <h1 class="lab__title">SEQ-X</h1>
+        <p class="lab__subtitle">Detector de mutación genética</p>
+      </div>
+    </div>
+    <div class="lab__status" [class.lab__status--active]="isAnalyzing()">
+      <span class="lab__status-dot"></span>
+      {{ isAnalyzing() ? 'SECUENCIANDO…' : 'EN ESPERA' }}
+    </div>
+  </header>
+
+  <main class="lab__main">
+    <!-- Panel de entrada -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">01 · Cadena de ADN</h2>
+        <p class="panel__hint">Una fila por línea · Bases válidas: A T C G · Matriz N×N</p>
+      </div>
+
+      <textarea
+        class="dna-input"
+        [class.dna-input--error]="state() === 'error'"
+        [(ngModel)]="rawInput"
+        (ngModelChange)="state.set('idle')"
+        placeholder="ATGCGA&#10;CAGTGC&#10;TTATGT&#10;AGAAGG&#10;CCCCTA&#10;TCACTG"
+        rows="8"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+      ></textarea>
+
+      @if (errorMessage()) {
+        <p class="panel__error">⚠ {{ errorMessage() }}</p>
+      }
+
+      <div class="panel__actions">
+        <button class="btn btn--primary" (click)="onAnalyze()" [disabled]="isAnalyzing()">
+          {{ isAnalyzing() ? 'Analizando…' : 'Analizar secuencia' }}
+        </button>
+        <button class="btn btn--ghost" (click)="loadSample('mutant')" [disabled]="isAnalyzing()">
+          Ejemplo mutante
+        </button>
+        <button class="btn btn--ghost" (click)="loadSample('human')" [disabled]="isAnalyzing()">
+          Ejemplo humano
+        </button>
+        <button class="btn btn--text" (click)="clear()" [disabled]="isAnalyzing()">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel de previsualización -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">02 · Matriz detectada</h2>
+        <p class="panel__hint">
+          @if (gridSize > 0) {
+            {{ gridSize }} × {{ gridSize }}
+          } @else {
+            Esperando datos…
+          }
+        </p>
+      </div>
+
+      <div class="grid-wrap">
+        @if (gridPreview.length === 0) {
+          <div class="grid-empty">
+            <span class="grid-empty__icon">🧬</span>
+            <p>La matriz aparecerá aquí</p>
+          </div>
+        } @else {
+          <div class="dna-grid" [style.--n]="gridSize">
+            @for (row of gridPreview; track $index) {
+              @for (base of row.split(''); track $index) {
+                <span
+                  class="cell"
+                  [class.cell--A]="base === 'A'"
+                  [class.cell--T]="base === 'T'"
+                  [class.cell--C]="base === 'C'"
+                  [class.cell--G]="base === 'G'"
+                  [class.cell--invalid]="!isValidBase(base)"
+                >{{ base }}</span>
+              }
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+
+  <!-- Resultado -->
+  @if (state() === 'mutant' || state() === 'human') {
+    <section
+      class="result"
+      [class.result--mutant]="state() === 'mutant'"
+      [class.result--human]="state() === 'human'"
+    >
+      <div class="result__icon">
+        {{ state() === 'mutant' ? '☣' : '✓' }}
+      </div>
+      <div class="result__body">
+        <h3 class="result__title">
+          {{ state() === 'mutant' ? 'MUTANTE DETECTADO' : 'ADN HUMANO ESTÁNDAR' }}
+        </h3>
+        <p class="result__desc">
+          @if (state() === 'mutant') {
+            Se hallaron más de una secuencia de 4 bases idénticas de forma horizontal, vertical u oblicua.
+          } @else {
+            No se encontraron suficientes secuencias repetidas para clasificar esta cadena como mutante.
+          }
+        </p>
+      </div>
+      <code class="result__verdict">isMutant() → {{ state() === 'mutant' }}</code>
+    </section>
+  }
+
+  <footer class="lab__footer">
+    <span>Algoritmo O(N²) · 4 direcciones · corte temprano</span>
+    <a href="https://github.com/diemtaz/mutant-detector" target="_blank" rel="noopener">github.com/diemtaz</a>
+  </footer>
+</div>

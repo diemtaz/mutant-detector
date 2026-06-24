@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  mutant-detector:
+    build: .
+    container_name: mutant-detector
+    ports:
+      - "4200:80"
+    restart: unless-stopped
